@@ -36,9 +36,23 @@ const RoomScreen = () => {
         setRemoteStream(ev.streams[0]);
       }
     };
+    
+    const handleConnectionStateChange = () => {
+      if (
+        peer.peer.iceConnectionState === "failed" ||
+        peer.peer.iceConnectionState === "disconnected"
+      ) {
+        alert(
+          "Video connection failed or disconnected. If you are using an Adblocker or strict VPN, it may be blocking the connection. Please try disabling it for this site."
+        );
+      }
+    };
+
     peer.peer.addEventListener("track", handleTrack);
+    peer.peer.addEventListener("iceconnectionstatechange", handleConnectionStateChange);
     return () => {
       peer.peer.removeEventListener("track", handleTrack);
+      peer.peer.removeEventListener("iceconnectionstatechange", handleConnectionStateChange);
     };
   }, []);
 
@@ -106,22 +120,27 @@ const RoomScreen = () => {
 
   // Caller: initiate a call to the remote peer
   const initiateCall = useCallback(async (targetSocketId: string) => {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: true,
-      audio: true,
-    });
-    setMyStream(stream);
-    setIsVideoEnabled(true);
-    setIsAudioEnabled(true);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: true,
+        audio: true,
+      });
+      setMyStream(stream);
+      setIsVideoEnabled(true);
+      setIsAudioEnabled(true);
 
-    // Add tracks first — this triggers negotiationneeded, but our guard prevents a double-offer.
-    isNegotiating.current = true;
-    for (const track of stream.getTracks()) {
-      peer.peer.addTrack(track, stream);
+      // Add tracks first — this triggers negotiationneeded, but our guard prevents a double-offer.
+      isNegotiating.current = true;
+      for (const track of stream.getTracks()) {
+        peer.peer.addTrack(track, stream);
+      }
+
+      const offer = await peer.getOffer();
+      socket.emit("user:call", { to: targetSocketId, offer });
+    } catch (err) {
+      console.error("Camera access error:", err);
+      alert("Could not access camera/microphone. Please ensure you have granted permissions and are not blocking scripts.");
     }
-
-    const offer = await peer.getOffer();
-    socket.emit("user:call", { to: targetSocketId, offer });
   }, [socket]);
 
   // Another user entered the same room
@@ -140,25 +159,30 @@ const RoomScreen = () => {
     async ({ from, offer }: { from: string; offer: RTCSessionDescriptionInit }) => {
       setRemoteSocketId(from);
 
-      // Get local media
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: true,
-        audio: true,
-      });
-      setMyStream(stream);
-      setIsVideoEnabled(true);
-      setIsAudioEnabled(true);
+      try {
+        // Get local media
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: true,
+        });
+        setMyStream(stream);
+        setIsVideoEnabled(true);
+        setIsAudioEnabled(true);
 
-      // We are handling an incoming call, so we'll answer with our tracks
-      isNegotiating.current = true;
-      for (const track of stream.getTracks()) {
-        peer.peer.addTrack(track, stream);
+        // We are handling an incoming call, so we'll answer with our tracks
+        isNegotiating.current = true;
+        for (const track of stream.getTracks()) {
+          peer.peer.addTrack(track, stream);
+        }
+
+        // Create answer and send back
+        const answer = await peer.getAnswer(offer);
+        socket.emit("call:accepted", { to: from, answer });
+        isNegotiating.current = false;
+      } catch (err) {
+        console.error("Incoming call camera access error:", err);
+        alert("Incoming call received, but could not access camera/microphone to reply. Please check permissions.");
       }
-
-      // Create answer and send back
-      const answer = await peer.getAnswer(offer);
-      socket.emit("call:accepted", { to: from, answer });
-      isNegotiating.current = false;
     },
     [socket],
   );
