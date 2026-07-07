@@ -12,7 +12,8 @@ export const useSocket = () => {
 };
 
 export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
-  const socket = useMemo(() => io("http://localhost:8000"), []);
+  const backendUrl = import.meta.env.VITE_SERVER_URL || "http://localhost:8000";
+  const socket = useMemo(() => io(backendUrl), []);
   return (
     <SocketContext.Provider value={socket}>
       {children}
