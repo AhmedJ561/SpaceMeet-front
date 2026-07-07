@@ -11,6 +11,7 @@ const ICE_SERVERS = {
 
 class PeerService {
   public peer!: RTCPeerConnection;
+  private candidateQueue: RTCIceCandidateInit[] = [];
 
   constructor() {
     this._createPeer();
@@ -18,6 +19,7 @@ class PeerService {
 
   private _createPeer() {
     this.peer = new RTCPeerConnection(ICE_SERVERS);
+    this.candidateQueue = [];
   }
 
   async getOffer() {
@@ -28,6 +30,7 @@ class PeerService {
 
   async getAnswer(offer: RTCSessionDescriptionInit) {
     await this.peer.setRemoteDescription(new RTCSessionDescription(offer));
+    await this._flushCandidates();
     const answer = await this.peer.createAnswer();
     await this.peer.setLocalDescription(answer);
     return answer;
@@ -35,6 +38,22 @@ class PeerService {
 
   async setRemoteDescription(answer: RTCSessionDescriptionInit) {
     await this.peer.setRemoteDescription(new RTCSessionDescription(answer));
+    await this._flushCandidates();
+  }
+
+  async addIceCandidate(candidate: RTCIceCandidateInit) {
+    if (this.peer.remoteDescription) {
+      await this.peer.addIceCandidate(new RTCIceCandidate(candidate));
+    } else {
+      this.candidateQueue.push(candidate);
+    }
+  }
+
+  private async _flushCandidates() {
+    for (const candidate of this.candidateQueue) {
+      await this.peer.addIceCandidate(new RTCIceCandidate(candidate));
+    }
+    this.candidateQueue = [];
   }
 
   reset() {

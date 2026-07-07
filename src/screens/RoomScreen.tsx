@@ -194,7 +194,7 @@ const RoomScreen = () => {
   const handleIceCandidateIncoming = useCallback(
     async ({ candidate }: { from: string; candidate: RTCIceCandidateInit }) => {
       try {
-        await peer.peer.addIceCandidate(new RTCIceCandidate(candidate));
+        await peer.addIceCandidate(candidate);
       } catch (err) {
         console.error("Error adding received ICE candidate", err);
       }
