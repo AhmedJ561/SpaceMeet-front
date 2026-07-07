@@ -10,11 +10,13 @@ const ICE_SERVERS = {
 };
 
 class PeerService {
+  public peer!: RTCPeerConnection;
+
   constructor() {
     this._createPeer();
   }
 
-  _createPeer() {
+  private _createPeer() {
     this.peer = new RTCPeerConnection(ICE_SERVERS);
   }
 
@@ -24,14 +26,14 @@ class PeerService {
     return offer;
   }
 
-  async getAnswer(offer) {
+  async getAnswer(offer: RTCSessionDescriptionInit) {
     await this.peer.setRemoteDescription(new RTCSessionDescription(offer));
     const answer = await this.peer.createAnswer();
     await this.peer.setLocalDescription(answer);
     return answer;
   }
 
-  async setRemoteDescription(answer) {
+  async setRemoteDescription(answer: RTCSessionDescriptionInit) {
     await this.peer.setRemoteDescription(new RTCSessionDescription(answer));
   }
 
