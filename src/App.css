@@ -1,0 +1,231 @@
+@import "tailwindcss";
+
+/* ===== BASE ===== */
+body {
+  @apply m-0 p-0 box-border text-white overflow-hidden;
+  font-family: "Inter", sans-serif;
+  background: radial-gradient(circle at top right, #1e1b4b 0%, #09090b 60%);
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: "Outfit", sans-serif;
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+  100% { transform: translateY(0px); }
+}
+
+@keyframes pulse-glow {
+  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.4); }
+  70% { box-shadow: 0 0 0 10px rgba(52, 211, 153, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+}
+
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(20px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ===== LOBBY SCREEN ===== */
+.lobby-page {
+  @apply min-h-screen flex flex-col items-center justify-center relative z-10 w-full h-full;
+}
+
+/* Background Orbs */
+.orb {
+  @apply absolute rounded-full mix-blend-screen filter blur-[80px] opacity-60;
+  animation: float 10s ease-in-out infinite;
+}
+
+.orb-1 {
+  @apply bg-indigo-600;
+  width: 400px;
+  height: 400px;
+  top: -100px;
+  left: -100px;
+  animation-delay: 0s;
+}
+
+.orb-2 {
+  @apply bg-emerald-600;
+  width: 300px;
+  height: 300px;
+  bottom: -50px;
+  right: -50px;
+  animation-delay: -3s;
+}
+
+.orb-3 {
+  @apply bg-purple-600;
+  width: 250px;
+  height: 250px;
+  top: 40%;
+  left: 60%;
+  animation-delay: -6s;
+}
+
+.lobby-title {
+  @apply text-4xl font-bold tracking-tight text-white m-0;
+  text-shadow: 0 0 40px rgba(99, 102, 241, 0.4);
+}
+
+.glass-card {
+  @apply flex flex-col items-center gap-6 p-10 w-[420px] rounded-3xl relative overflow-hidden;
+  background: rgba(20, 20, 24, 0.6);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  animation: slide-up 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.form-group {
+  @apply flex flex-col gap-2 w-full;
+}
+
+.form-label {
+  @apply text-xs uppercase tracking-wider font-semibold text-indigo-200/70 ml-1;
+}
+
+.input-wrapper {
+  @apply relative flex w-full;
+}
+
+.input {
+  @apply w-full h-12 rounded-xl bg-white/5 border border-white/10 text-white px-4 text-sm outline-none transition-all;
+}
+
+.input:focus {
+  @apply bg-white/10 border-indigo-500/50;
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+}
+
+.btn-generate {
+  @apply absolute right-1.5 top-1.5 bottom-1.5 px-4 rounded-lg text-xs font-semibold text-white transition-all flex items-center justify-center;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.btn-generate:hover {
+  @apply bg-indigo-500/80;
+}
+
+.btn-join {
+  @apply w-full mt-2 h-12 rounded-xl font-semibold text-sm text-white cursor-pointer border-none transition-all;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  box-shadow: 0 4px 20px rgba(99, 102, 241, 0.35);
+}
+
+.btn-join:hover {
+  @apply scale-[1.02];
+  box-shadow: 0 8px 30px rgba(99, 102, 241, 0.5);
+}
+
+/* ===== ROOM SCREEN (Picture in Picture) ===== */
+.room-page {
+  @apply w-screen h-screen relative bg-black overflow-hidden flex;
+  animation: fade-in 0.5s ease-out;
+}
+
+.status-badge-container {
+  @apply absolute top-6 left-6 z-50;
+}
+
+.status-badge {
+  @apply inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium border transition-colors;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(12px);
+}
+
+.status-badge--connected {
+  @apply border-emerald-500/30 text-emerald-300;
+}
+
+.status-badge--waiting {
+  @apply border-amber-500/30 text-amber-300;
+}
+
+.status-dot {
+  @apply w-2 h-2 rounded-full inline-block;
+}
+
+.status-dot--connected {
+  @apply bg-emerald-400;
+  animation: pulse-glow 2s infinite;
+}
+
+.status-dot--waiting {
+  @apply bg-amber-400;
+}
+
+/* --- Remote Video (Background) --- */
+.remote-video-container {
+  @apply absolute inset-0 w-full h-full z-0;
+}
+
+.remote-video-container video {
+  @apply w-full h-full object-cover;
+}
+
+/* --- Local Video (PiP) --- */
+.local-video-pip {
+  @apply absolute bottom-24 right-8 w-64 h-48 rounded-2xl overflow-hidden z-20 border border-white/10 transition-transform cursor-pointer;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+  animation: slide-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.local-video-pip:hover {
+  @apply scale-[1.05] border-white/20;
+}
+
+.local-video-pip video {
+  @apply w-full h-full object-cover;
+  transform: scaleX(-1); /* Mirror local video */
+}
+
+/* Empty Video Placeholders */
+.video-placeholder {
+  @apply w-full h-full flex flex-col items-center justify-center text-white/40 gap-3 bg-zinc-900/80 backdrop-blur-xl;
+}
+
+.video-placeholder p {
+  @apply text-sm font-medium tracking-wide;
+}
+
+/* --- Control Bar --- */
+.control-bar {
+  @apply absolute bottom-8 left-1/2 -translate-x-1/2 z-50 flex items-center gap-4 px-6 py-3 rounded-full border border-white/10;
+  background: rgba(20, 20, 24, 0.7);
+  backdrop-filter: blur(24px);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  animation: slide-up 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-control {
+  @apply w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer border-none text-white;
+}
+
+.btn-control.on {
+  @apply bg-white/10 hover:bg-white/20;
+}
+
+.btn-control.off {
+  @apply bg-red-500/90 hover:bg-red-500;
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+}
+
+.btn-control:active {
+  @apply scale-95;
+}
+
+.btn-control svg {
+  @apply w-5 h-5;
+}
